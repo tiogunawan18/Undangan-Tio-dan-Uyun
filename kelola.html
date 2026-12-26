@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Kelola tamu undangan Tio dan Uyun</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Caveat+Brush&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #fff7d6; --paper-deep: #ffeda0; --sun: #f7c52e; --blue: #1f3d9c; --blue-deep: #13255f;
+    --ink-dim: #46579a; --ok: #1d7a46; --bad: #b3261e; --line: rgba(31,61,156,.22);
+    --hand: "Patrick Hand", ui-rounded, system-ui, sans-serif; --display: "Caveat Brush", "Patrick Hand", cursive;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--blue-deep); font: 1.05rem/1.5 var(--hand); }
+  .wrap { max-width: 760px; margin: 0 auto; padding-block: 28px 80px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  h1 { font: 400 clamp(2rem, 8vw, 2.8rem)/1.1 var(--display); color: var(--blue); margin: 0 0 4px; text-wrap: balance; }
+  h2 { font: 400 1.6rem/1.2 var(--display); color: var(--blue); margin: 0 0 10px; }
+  p { margin: 0 0 10px; }
+  .lead { color: var(--ink-dim); }
+  .kartu { background: #fff; border: 2px solid var(--blue); border-radius: 18px; padding: 18px 16px; margin-top: 18px; box-shadow: 0 6px 0 var(--blue-deep); }
+  label { display: block; font-weight: 700; margin: 12px 0 4px; }
+  input[type=text], input[type=url], select, textarea {
+    width: 100%; font: inherit; color: var(--blue-deep); background: var(--paper); border: 2px solid var(--line); border-radius: 12px; padding: 10px 12px; min-width: 0; }
+  textarea { resize: vertical; min-height: 120px; }
+  input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; border-color: var(--blue); }
+  .baris { display: flex; gap: 10px; flex-wrap: wrap; }
+  .baris > * { flex: 1 1 200px; min-width: 0; }
+  .btn { font: inherit; font-weight: 700; cursor: pointer; border: 2px solid var(--blue-deep); background: var(--sun); color: var(--blue-deep);
+    border-radius: 999px; padding: 8px 16px; text-decoration: none; display: inline-block; box-shadow: 0 3px 0 var(--blue-deep); }
+  .btn:active { translate: 0 2px; box-shadow: 0 1px 0 var(--blue-deep); }
+  .btn.kecil { padding: 5px 12px; font-size: .95rem; }
+  .btn.lain { background: #fff; }
+  .btn.wa { background: #25d366; }
+  .btn.hapus { background: #fff; color: var(--bad); border-color: var(--bad); box-shadow: 0 3px 0 var(--bad); }
+  .aksi { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .daftar { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 12px; }
+  .tamu { border: 2px solid var(--line); border-radius: 14px; padding: 12px; background: var(--paper); }
+  .tamu .tn { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tamu .tn input { flex: 1 1 160px; }
+  .tamu .tn .no { flex: 0 1 150px; }
+  .tamu code { display: block; margin: 8px 0 0; padding: 8px 10px; background: #fff; border-radius: 10px; border: 1px dashed var(--line);
+    font: .85rem/1.4 ui-monospace, Menlo, Consolas, monospace; word-break: break-all; color: var(--ink-dim); }
+  .kosong { text-align: center; color: var(--ink-dim); padding: 18px 8px; }
+  .status { min-height: 1.4em; color: var(--ok); font-weight: 700; margin-top: 8px; }
+  .status.salah { color: var(--bad); }
+  .peringatan { background: var(--paper-deep); border-radius: 12px; padding: 10px 12px; font-size: .98rem; }
+  .jumlah { color: var(--ink-dim); font-size: .95rem; }
+  details summary { cursor: pointer; font-weight: 700; color: var(--blue); }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Kelola tamu undangan</h1>
+  <p class="lead">Halaman untuk Tio dan Uyun. Tambah, ubah, atau hapus nama tamu, lalu kirim tautan undangan yang sudah memuat nama masing-masing tamu.</p>
+
+  <section class="kartu" aria-labelledby="hSet">
+    <h2 id="hSet">1. Pengaturan tautan</h2>
+    <label for="base">Alamat website undangan</label>
+    <input id="base" type="url" inputmode="url" placeholder="https://nama-anda.netlify.app/" autocomplete="off">
+    <div class="baris">
+      <div>
+        <label for="gaya">Bentuk tautan</label>
+        <select id="gaya">
+          <option value="to">Dengan nama lengkap (?to=Budi+Santoso)</option>
+          <option value="hash">Ringkas (#budi-santoso, tanpa tanda baca)</option>
+        </select>
+      </div>
+    </div>
+    <label for="pesan">Pesan WhatsApp</label>
+    <textarea id="pesan" rows="12"></textarea>
+    <div class="aksi"><button class="btn lain kecil" id="resetPesan" type="button">Kembalikan pesan awal</button></div>
+    <p class="jumlah">Tulis {nama} dan {link} di tempat nama tamu dan tautannya harus muncul.</p>
+    <p class="peringatan" id="peringatanBase" hidden>Alamat website masih contoh. Isi dulu dengan alamat undangan Anda setelah diunggah, supaya tautan tamu benar.</p>
+  </section>
+
+  <section class="kartu" aria-labelledby="hTambah">
+    <h2 id="hTambah">2. Tambah nama tamu</h2>
+    <label for="massal">Satu tamu per baris</label>
+    <textarea id="massal" rows="5" placeholder="Bapak Budi Santoso&#10;Ibu Siti Aminah | 0812xxxxxxx&#10;Keluarga Besar Pak Ahmad"></textarea>
+    <p class="jumlah">Nomor WhatsApp boleh ditulis setelah tanda | agar tombol kirim langsung membuka chat orang itu. Tanpa nomor, Anda memilih sendiri penerimanya di WhatsApp.</p>
+    <div class="aksi"><button class="btn" id="tambah" type="button">Tambahkan ke daftar</button></div>
+    <p class="status" id="st" role="status"></p>
+  </section>
+
+  <section class="kartu" aria-labelledby="hDaftar">
+    <h2 id="hDaftar">3. Daftar tamu <span class="jumlah" id="jml"></span></h2>
+    <div class="aksi">
+      <button class="btn lain kecil" id="salinSemua" type="button">Salin semua tautan</button>
+      <button class="btn hapus kecil" id="kosongkan" type="button">Hapus semua</button>
+    </div>
+    <ul class="daftar" id="daftar"></ul>
+  </section>
+
+  <section class="kartu" aria-labelledby="hCatatan">
+    <h2 id="hCatatan">Catatan</h2>
+    <details>
+      <summary>Bagaimana cara kerjanya?</summary>
+      <p style="margin-top:10px">Daftar tamu tersimpan di browser perangkat ini saja, jadi buka halaman ini dari HP atau komputer yang sama saat mengubahnya. Nama pada tautan hanya tampil di sampul undangan sebagai "Kepada Yth." Siapa pun yang memegang tautannya bisa membuka undangan, dan tamu tetap bisa mengganti nama itu sendiri di kolom sampul.</p>
+      <p>Halaman ini tidak berisi data rahasia, tetapi jangan bagikan alamatnya ke tamu. Ubah nama berkas <b>kelola.html</b> menjadi nama lain yang sulit ditebak setelah diunggah.</p>
+    </details>
+  </section>
+</div>
+
+<script>
+(function () {
+  var KEY = "kelola-undangan-v1";
+  var DEF_PESAN = "Kepada Yth.\nBapak/Ibu/Saudara/i\n\n{nama}\n_____________________\n\nTanpa mengurangi rasa hormat, perkenankan kami mengundang Bapak/Ibu/Saudara/i untuk menghadiri acara pernikahan kami.\n\nBerikut link undangan kami, untuk info lengkap dari acara bisa kunjungi:\n\n{link}\n\nMerupakan suatu kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan untuk hadir dan memberikan doa restu.\n\nTerima kasih\n\nHormat kami,\nTio & Uyun\n____________________";
+  var DEF_BASE = "https://NAMA-SITUS-ANDA.netlify.app/";
+  var $ = function (id) { return document.getElementById(id); };
+  var st = { base: "", gaya: "to", musik: "0", pesan: DEF_PESAN, tamu: [] };
+  try {
+    var raw = localStorage.getItem(KEY);
+    if (raw) { var o = JSON.parse(raw); if (o && typeof o === "object") for (var k in st) if (k in o) st[k] = o[k]; }
+  } catch (e) {}
+  if (!st.base) {
+    try {
+      if (/^https?:$/.test(location.protocol)) st.base = location.href.replace(/[#?].*$/, "").replace(/[^\/]*$/, "");
+    } catch (e) {}
+    if (!st.base) st.base = DEF_BASE;
+  }
+  if (!Array.isArray(st.tamu)) st.tamu = [];
+
+  function simpan() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+  function pesanStatus(t, salah) { var el = $("st"); el.textContent = t; el.className = "status" + (salah ? " salah" : ""); }
+  function slug(n) {
+    return n.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60);
+  }
+  function baseUrl() {
+    var b = (st.base || "").trim().replace(/[#?].*$/, "");
+    if (b && !/\/[^\/]*\.[a-z0-9]+$/i.test(b) && b.slice(-1) !== "/") b += "/";
+    return b;
+  }
+  function tautan(nama) {
+    var b = baseUrl(), m = "";
+    if (st.gaya === "hash") {
+      var sg = slug(nama);
+      var mm = "";
+      return b + mm + (sg.length >= 2 ? "#" + sg : "");
+    }
+    return b + "?to=" + encodeURIComponent(nama).replace(/%20/g, "+") + m;
+  }
+  function teks(t) { return (st.pesan || DEF_PESAN).split("{nama}").join(t.nama).split("{link}").join(tautan(t.nama)); }
+  function nomorWa(n) {
+    var d = String(n || "").replace(/\D/g, "");
+    if (!d) return "";
+    if (d.charAt(0) === "0") d = "62" + d.slice(1);
+    return d;
+  }
+  function salin(txt, ok) {
+    function pilih() { pesanStatus("Salin manual: blok teksnya lalu salin.", true); }
+    try { navigator.clipboard.writeText(txt).then(function () { pesanStatus(ok); }, pilih); } catch (e) { pilih(); }
+  }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+  function gambar() {
+    $("base").value = st.base;
+    $("gaya").value = st.gaya;
+    
+    $("pesan").value = st.pesan;
+    $("peringatanBase").hidden = !/NAMA-SITUS-ANDA/.test(st.base);
+    var ul = $("daftar"); ul.textContent = "";
+    $("jml").textContent = st.tamu.length ? "(" + st.tamu.length + " tamu)" : "";
+    if (!st.tamu.length) {
+      var li = document.createElement("li"); li.className = "kosong"; li.textContent = "Belum ada tamu. Tambahkan nama di bagian 2.";
+      ul.appendChild(li); return;
+    }
+    st.tamu.forEach(function (t) {
+      var li = document.createElement("li"); li.className = "tamu";
+      var tn = document.createElement("div"); tn.className = "tn";
+      var ni = document.createElement("input"); ni.type = "text"; ni.value = t.nama; ni.maxLength = 60; ni.setAttribute("aria-label", "Nama tamu");
+      var no = document.createElement("input"); no.type = "text"; no.className = "no"; no.value = t.hp || ""; no.placeholder = "No. WhatsApp"; no.inputMode = "tel"; no.setAttribute("aria-label", "Nomor WhatsApp tamu");
+      tn.appendChild(ni); tn.appendChild(no);
+      var code = document.createElement("code"); code.textContent = tautan(t.nama);
+      ni.addEventListener("input", function () { t.nama = ni.value.trim() || t.nama; simpan(); code.textContent = tautan(ni.value.trim() || t.nama); });
+      no.addEventListener("input", function () { t.hp = no.value.trim(); simpan(); });
+      var ak = document.createElement("div"); ak.className = "aksi";
+      var b1 = document.createElement("button"); b1.type = "button"; b1.className = "btn kecil lain"; b1.textContent = "Salin tautan";
+      b1.addEventListener("click", function () { salin(tautan(t.nama), "Tautan " + t.nama + " tersalin."); });
+      var b2 = document.createElement("a"); b2.className = "btn kecil wa"; b2.textContent = "Kirim WhatsApp"; b2.target = "_blank"; b2.rel = "noopener noreferrer";
+      function waHref() { var n = nomorWa(t.hp); return "https://wa.me/" + n + "?text=" + encodeURIComponent(teks(t)); }
+      b2.href = waHref();
+      b2.addEventListener("click", function () { b2.href = waHref(); });
+      var b3 = document.createElement("a"); b3.className = "btn kecil lain"; b3.textContent = "Lihat"; b3.href = tautan(t.nama); b3.target = "_blank"; b3.rel = "noopener noreferrer";
+      b3.addEventListener("click", function () { b3.href = tautan(t.nama); });
+      var b4 = document.createElement("button"); b4.type = "button"; b4.className = "btn kecil hapus"; b4.textContent = "Hapus";
+      b4.addEventListener("click", function () {
+        if (b4.dataset.yakin !== "1") { b4.dataset.yakin = "1"; b4.textContent = "Yakin hapus?"; setTimeout(function () { b4.dataset.yakin = ""; b4.textContent = "Hapus"; }, 3000); return; }
+        st.tamu = st.tamu.filter(function (x) { return x.id !== t.id; }); simpan(); gambar(); pesanStatus("Tamu dihapus.");
+      });
+      ak.appendChild(b1); ak.appendChild(b2); ak.appendChild(b3); ak.appendChild(b4);
+      li.appendChild(tn); li.appendChild(code); li.appendChild(ak);
+      ul.appendChild(li);
+    });
+  }
+
+  $("base").addEventListener("input", function () { st.base = this.value; simpan(); $("peringatanBase").hidden = !/NAMA-SITUS-ANDA/.test(st.base); resegarKode(); });
+  $("gaya").addEventListener("change", function () { st.gaya = this.value; simpan(); gambar(); });
+  
+  $("resetPesan").addEventListener("click", function () { st.pesan = DEF_PESAN; simpan(); gambar(); });
+  $("pesan").addEventListener("input", function () { st.pesan = this.value; simpan(); });
+  function resegarKode() {
+    var cs = document.querySelectorAll(".tamu code"), ins = document.querySelectorAll(".tamu .tn input:first-child");
+    for (var i = 0; i < cs.length && i < st.tamu.length; i++) cs[i].textContent = tautan(ins[i].value.trim() || st.tamu[i].nama);
+  }
+
+  $("tambah").addEventListener("click", function () {
+    var baris = $("massal").value.split(/\r?\n/), n = 0, dobel = 0;
+    baris.forEach(function (b) {
+      var p = b.split("|"), nama = (p[0] || "").replace(/\s+/g, " ").trim().slice(0, 60), hp = (p[1] || "").trim();
+      if (!nama) return;
+      var ada = st.tamu.some(function (x) { return x.nama.toLowerCase() === nama.toLowerCase(); });
+      if (ada) { dobel++; return; }
+      st.tamu.push({ id: uid(), nama: nama, hp: hp }); n++;
+    });
+    if (!n && !dobel) { pesanStatus("Ketik minimal satu nama dulu.", true); return; }
+    $("massal").value = ""; simpan(); gambar();
+    pesanStatus(n + " tamu ditambahkan" + (dobel ? ", " + dobel + " nama sudah ada dan dilewati" : "") + ".");
+  });
+  $("salinSemua").addEventListener("click", function () {
+    if (!st.tamu.length) { pesanStatus("Daftar masih kosong.", true); return; }
+    salin(st.tamu.map(function (t) { return t.nama + "\t" + tautan(t.nama); }).join("\n"), "Semua tautan tersalin (nama dan tautan per baris).");
+  });
+  var k = $("kosongkan");
+  k.addEventListener("click", function () {
+    if (!st.tamu.length) return;
+    if (k.dataset.yakin !== "1") { k.dataset.yakin = "1"; k.textContent = "Yakin hapus semua?"; setTimeout(function () { k.dataset.yakin = ""; k.textContent = "Hapus semua"; }, 3000); return; }
+    st.tamu = []; simpan(); gambar(); k.dataset.yakin = ""; k.textContent = "Hapus semua"; pesanStatus("Semua tamu dihapus.");
+  });
+  gambar();
+})();
+</script>
+</body>
+</html>
